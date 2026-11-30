@@ -16,7 +16,7 @@
 ; MyCoRe-Code-Style
 ; https://www.mycore.de/documentation/developer/codestyle/
 ;
-; Getestet für die Eclipse Versionen 2022-06 bis 2024-12
+; Getestet für die Eclipse Versionen 2024-12 bis 2026-06
 ;
 ; Change History:
 ;   v.0.91:  - Git Basis-Verzeichnis aktualisieren
@@ -25,13 +25,17 @@
 ;   v.0.93:  - Text Editor Formatierung hinzugefügt
 ;   v.0.94:  - Ermittlung der aktuellen Eclipse Version hinzugefügt und vom Download separiert
 ;			 - AutoHotKey Version 1.1.33.02 zu 1.1.37.02
-;   v.0.95:  - fix Git Code Konfiguration: "Apply"-Button bestätigen (ab Eclipse 2026-06 neue Optionen -> mehr Tab-Schritte)
+;   v.0.95:  - Git Code: "Apply"-Button bestätigen (ab Version 2026-06 neue Optionen -> mehr tabs)
+;   v.0.96:  - Den Befehl "WinWait" hinzugefügt. Dadurch wird gewartet (max 3s) bis sich ein bestimmtes Fenster öffnet.
+;              Extra Pause damit der Pfad nicht eingegeben wird, bevor das Fenster geöffnet ist.
+;   v.0.97:  - Mit Strg + Esc kann das Script, während es läuft, beendet werden
+;   v.0.98:  - Eingabefeld für Workspace Name hinzugefügt
 ;
 ;----------------------------------------------------------------------------------------------------------------------
 
 ; GLOBALE VARIABLEN
 ; Programm Version
-AppVersion = v0.95
+AppVersion = v0.98
 ; Verzögerung der Tastaturanschläge in Millisekunden bei der Programmausführung
 KeyDelay = 250
 ; Basisadresse des Eclipse-Download-Servers
@@ -47,10 +51,15 @@ EclipseInstallationDir = %A_ProgramFiles%\Eclipse
 ; Erzeugung der Benutzeroberfläche
 Gui, Font, S14 CDefault Bold, Verdana
 Gui, Add, Text, x20 y10 w500 h30 , MyCoRe: Eclipse Download und Konfiguration
+
+Gui, Font, S8  norm, Verdana
 if(!A_IsAdmin) {
-	Gui, Font, S8  norm, Verdana
+	Gui, Add, GroupBox, x20 y40 w600 r2
+    Gui, Add, Text, c800000 x40 y60 r1, Mit "Strg + Esc" kann das Skript, während es läuft, beendet werden.
+	Gui, Add, Text, c800000 x40 y80 r2, Einige Funktionen wurden deaktiviert. Starten Sie das Programm / Skript als Administrator!
+} else {
 	Gui, Add, GroupBox, x20 y40 w600 r1
-	Gui, Add, Text, c800000 x40 y60 r1, Einige Funktionen wurden deaktiviert. Starten Sie das Programm / Skript als Administrator!
+	Gui, Add, Text, c800000 x40 y60 r1, Mit Strg + Esc kann das Skript, während es läuft, beendet werden.
 }
 
 Gui, Font, S12 CDefault Bold, Verdana
@@ -78,6 +87,8 @@ Gui, Add, CheckBox, x350 y325 w260 r1 vOptJavascriptCodeStyle Checked, Javascrip
 Gui, Add, CheckBox, x350 y350 w260 r1 vOptXMLCode Checked, XML File Formatting
 Gui, Add, CheckBox, x350 y370 w260 r1 vOptTextEditoren Checked, Text Editors Formatting
 Gui, Add, CheckBox, x350 y390 w260 r1 vOptGitCode Checked, Git Repository Configuration
+Gui, Add, Text, x350 y410 w160 , Workspace Name:
+Gui, Add, Edit, x460 y410 w150 vWorkspaceName
 
 Gui, Font, S10 bold, Verdana
 Gui, Add, Button, x410 y435 w120 r1 gConfigure, Konfigurieren
@@ -105,7 +116,8 @@ Configure:
 	SetKeyDelay, %KeyDelay%
 	; Eclipse Fenster wird in den Vordergrung geholt und aktiviert
 	WinActivate, ahk_class SWT_Window0
-	; Setzt die aktuelle Eclipse Version, falls keine vorhanden ist
+
+	; Setzt die aktuelle Eclipse Version, falls keine angegeben wurde
 	if(!EclipseVersion) {
 		DetectCurrentEclipseVersion()
 	}
@@ -128,6 +140,12 @@ Configure:
 	if(OptGitCode = 1) {
 		GitCode()
 	}
+	if (VerCompare(EclipseVersion, ">=2026-06")) {
+	    global WorkspaceName
+	    if(WorkspaceName) {
+		    WorkspaceName()
+	    }
+    }
 
 	MsgBox, 0, Eclipse Konfiguration abgeschlossen ..., Die Eclipse Konfiguration ist abgeschlossen!
 	Sleep 1000
@@ -189,6 +207,8 @@ MyCoReJavaCodeStyle() {
 	Send, {Enter}
 	; Import
 	Send, !m
+	; WinWait wartet bis sich das Fenster "Import Profile" öffnet, maximal 3 Sekunden
+	WinWait, Import Profile,, 3
 	Send, %A_Desktop%\..\Downloads\mycore-javastyle.xml
 	Send, {Enter}
 	; Check
@@ -406,7 +426,8 @@ JavascriptCode() {
 	Send, {Enter}
 	; Import
 	Send, !m
-	Send, {Space}
+	; WinWait wartet bis sich das Fenster "Import Profile" öffnet, maximal 3 Sekunden
+	WinWait, Import Profile,, 3
 	Send, %A_Desktop%\..\Downloads\mycore-javascriptstyle.xml
 	Send, {Enter}
 	; Check if Window is open
@@ -421,6 +442,29 @@ JavascriptCode() {
 	; Fenster schließen
 	Sleep 3000
 	Send, {Esc}
+}
+
+; Setzt für den Workspace den Namen
+WorkspaceName() {
+	global WorkspaceName
+	; Window -> Preferences -> General -> Workspace
+	Send, ^3
+	Send, Workspace
+	Send, {Enter}
+	Send, !e
+	; "Show workspace name:" Check
+	ControlGet, WorkspaceNameCheckboxState, Checked,, Button4, ahk_exe eclipse.exe
+	if(!WorkspaceNameCheckboxState) {
+		Send, !e
+	}
+	Send, {Tab}
+	Send, ^a
+	Send, %WorkspaceName%
+	; Apply and Close
+	Loop 15 {
+			Send, {Tab}
+	}
+	Send, {Enter}
 }
 
 ; Eclipse runterladen und entpacken
@@ -519,4 +563,11 @@ DetectCurrentEclipseVersion() {
 	; Fenster schließen
 	Sleep 3000
 	Send, {Esc}
+}
+
+; Beendet das Script mit Strg + Esc
+^Esc::ScriptBeenden()
+ScriptBeenden() {
+	MsgBox, Das Skript wird beendet.
+	ExitApp
 }
