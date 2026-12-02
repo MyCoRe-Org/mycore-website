@@ -73,6 +73,7 @@ markiert und muss mit `MCR.RestApi.Draft.MCRUsers=true` aktiviert werden. Neu si
 Die Endpunkte unter `/user` stehen nur Benutzern mit einem lokalen Konto zur Verfügung. Gesperrte oder deaktivierte
 Benutzer sowie Benutzer außerhalb des lokalen Realms können ihre Daten darüber nicht ändern. Ein unbekannter
 Detailgrad führt nicht mehr zu einem Fehler, sondern zur Ausgabe in `NORMAL`.
+Alle Endpunkte sind unter [REST-API v2]({{< ref "interface_rest_v2#users" >}}) beschrieben.
 
 ### Größere Neuerung 1 ({{<mcr-ticket "MCR-XXXX" >}})
 
