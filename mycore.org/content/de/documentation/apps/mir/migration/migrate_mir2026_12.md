@@ -136,3 +136,24 @@ durch `regex=a.*` ersetzt werden.
 Mit dem neuen Konfigurationswert `MIR.Search.PersonIndex.HideButtonRegex` kann eingestellt werden, 
 ob das zur Suche verwendete Muster angezeigt werden soll, wenn einer der Buttons verwendet wurde.
 
+### Rechteprüfung auf der Detailseite über `mcracl:check-permission` ({{<mcr-ticket "MIR-1720" >}})
+
+Bisher hat das Stylesheet `metadata/mir-rights.xsl` (zuletzt `mir/object-page/rights.xsl`) vor dem Rendern der
+Detailseite ein Element `rights` mit den Rechten `read`, `write` und `delete` für das Objekt und alle verknüpften
+Objekte und Derivate an das MyCoRe-Objekt angehängt. Die Boxen der Detailseite haben diese Rechte über
+`key('rights', ...)` abgefragt. Das Stylesheet und der Content-Transformer `mycoreobject-rights` sind entfallen.
+Rechte werden jetzt direkt dort geprüft, wo sie benötigt werden:
+
+```xml
+<!-- Alt -->
+<xsl:if test="key('rights', mycoreobject/@ID)/@write">
+
+<!-- Neu -->
+<xsl:if test="mcracl:check-permission(mycoreobject/@ID, 'writedb')">
+```
+
+Eigene Boxen und Anpassungen der Detailseite, die `key('rights', ...)` oder das Element `/mycoreobject/rights`
+verwenden, müssen auf `mcracl:check-permission` (Namespace `http://www.mycore.de/xslt/acl`) umgestellt werden. Die
+Attribute entsprechen den Berechtigungen `read`, `writedb` und `deletedb`. Wer
+`MCR.ContentTransformer.mycoreobject-modsmeta.Stylesheet` überschrieben hat, muss den Verweis auf
+`%MCR.ContentTransformer.mycoreobject-rights.Stylesheet%` entfernen.
