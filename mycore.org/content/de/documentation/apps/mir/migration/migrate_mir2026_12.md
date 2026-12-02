@@ -136,3 +136,31 @@ durch `regex=a.*` ersetzt werden.
 Mit dem neuen Konfigurationswert `MIR.Search.PersonIndex.HideButtonRegex` kann eingestellt werden, 
 ob das zur Suche verwendete Muster angezeigt werden soll, wenn einer der Buttons verwendet wurde.
 
+### Stylesheets werden über Content-Transformer geladen ({{<mcr-ticket "MIR-1692" >}})
+
+MIR lädt seine Stylesheets jetzt durchgängig über konfigurierte Content-Transformer (`MCR.ContentTransformer.{id}`)
+statt über ihren Dateinamen. Das betrifft die XEditor-Formulare (`xslTransform:{id}:` statt `xslStyle:`, Attribut
+`contentTransformer` am `xed:post-processor`), die Datenquellen des Enrichment-Resolvers, die E-Mails der
+Selbstregistrierung, das Inhaltsverzeichnis und die Seiten, die über den Layout-Service gerendert werden. Ein
+Stylesheet lässt sich damit über die zugehörige Property austauschen oder erweitern, ohne die Datei zu überschreiben,
+z.B.:
+
+```properties
+MCR.ContentTransformer.xeditor2mods.Stylesheet=xslt/mir/editor/xeditor2mods.xsl,xslt/custom/xeditor2mods-custom.xsl
+```
+
+Anwendungen, die die Datenquellen des Enrichment-Resolvers (`MCR.MODS.EnrichmentResolver.DataSource.*.URI`) selbst
+konfiguriert haben, sollten die Transformer-IDs verwenden. Die Stylesheets der Datenquellen sind mit
+{{<mcr-ticket "MCR-3779" >}} nach `xslt/mir/import/enrichment/` umgezogen, `xslStyle:import/...` funktioniert daher
+nicht mehr:
+
+```properties
+# Alt
+MCR.MODS.EnrichmentResolver.DataSource.PubMed.doi.URI=xslStyle:import/pubmed2mods,import/genre2genre:%MIR.PubMed.REST.URL%doi:{0}
+# Neu
+MCR.MODS.EnrichmentResolver.DataSource.PubMed.doi.URI=xslTransform:pubmed2mods:notnull:%MIR.PubMed.REST.URL%doi:{0}
+```
+
+Folgende Transformer stehen für die Datenquellen zur Verfügung: `scopus2mods`, `pubmed2mods`, `crossref2mods`,
+`datacite2mods`, `ieee2mods`, `gbv-sru2mods`, `lobid2mods`, `zdb2mods`, `jop2mods` und `oadoi2mods`. Die Konfiguration
+der Transformer findet sich in der `mycore.properties` von MIR.
