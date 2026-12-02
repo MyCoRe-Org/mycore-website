@@ -136,3 +136,54 @@ durch `regex=a.*` ersetzt werden.
 Mit dem neuen Konfigurationswert `MIR.Search.PersonIndex.HideButtonRegex` kann eingestellt werden, 
 ob das zur Suche verwendete Muster angezeigt werden soll, wenn einer der Buttons verwendet wurde.
 
+### Konfigurierbare Aktionen für Objekte, Derivate und Trefferlisten ({{<mcr-ticket "MIR-1723" >}})
+
+Die Aktionsmenüs der Detailseite (Bearbeiten, Derivat hinzufügen, Kopieren, Löschen, Zugriffsschlüssel, ORCID-Export
+usw.), die Menüs an den Derivaten und die Aktionen in der Trefferliste sind jetzt nach dem gleichen Prinzip aufgebaut
+wie die Metadaten-Box (siehe {{<mcr-ticket "MIR-1661" >}}): Jede Aktion ist ein eigenes Template in einem eigenen
+Modul, welche Aktionen in welcher Reihenfolge erscheinen, wird über Properties gesteuert. Die Darstellung entspricht
+der bisherigen.
+
+```properties
+# Module mit den Aktions-Templates
+MCR.URIResolver.xslIncludes.objectactions=mir/object-page/boxes/actions/edit.xsl,...
+MCR.URIResolver.xslIncludes.derivateactions=mir/object-page/boxes/derivate-actions/edit.xsl,...
+MCR.URIResolver.xslIncludes.resultactions=mir/solr/response/actions/basket.xsl,...
+
+# Angezeigte Aktionen und deren Reihenfolge
+MIR.ObjectActions=no-access,no-rights,edit,edit-admin,workflow,add-derivate,register-pi,imageware,copy,new-version,delete,edit-xml,create-child,manage-access-keys,set-access-key,orcid-export
+MIR.DerivateActions=edit,mets-editor,md5,zip,delete,manage-access-keys
+MIR.ResultActions=basket,edit,orcid-export
+```
+
+Wie bei der Metadaten-Box können die Listen für Objekt- und Derivat-Aktionen pro Genre angepasst werden (z.B.
+`MIR.ObjectActions.thesis`). Mit `none` werden für ein Genre keine Aktionen angezeigt.
+
+Eine neue Aktion wird über ein Template mit eigenem Namen ergänzt, das an die Liste der Module angehängt und in die
+Liste der Aktionen eingetragen wird. Die Templates erhalten den Kontext als Tunnel-Parameter, z.B. `object-id`,
+`write` oder `guest`:
+
+```xml
+<xsl:template match="action[@name='my-action']" mode="object-action">
+  <xsl:param name="object-id" as="xs:string" tunnel="yes" />
+  <xsl:param name="write" as="xs:boolean" tunnel="yes" />
+
+  <xsl:if test="$write">
+    <li>
+      <a href="{$WebApplicationBaseURL}my-action?id={$object-id}" class="dropdown-item">...</a>
+    </li>
+  </xsl:if>
+</xsl:template>
+```
+
+```properties
+MCR.URIResolver.xslIncludes.objectactions=%MCR.URIResolver.xslIncludes.objectactions%,custom/actions/my-action.xsl
+MIR.ObjectActions=%MIR.ObjectActions%,my-action
+```
+
+Für Derivate lautet der Modus `derivate-action`, für Trefferlisten `result-action`.
+
+Die Stylesheets `mir/object-page/boxes/edit.xsl` (bisher `metadata/mir-edit.xsl`),
+`mir/object-page/boxes/orcid.xsl` (bisher `metadata/mir-orcid.xsl`) und `mir/mods/details-external.xsl` (bisher
+`modsdetails-external.xsl`) sind entfallen. Die Darstellung von Objekten im Warenkorb liegt jetzt in
+`mir/mods/basket-content.xsl`. Eigene Anpassungen dieser Stylesheets müssen auf Aktions-Module umgestellt werden.
