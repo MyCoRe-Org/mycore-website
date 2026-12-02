@@ -400,6 +400,23 @@ Bereits migrierte Kachel-Dateien werden übersprungen, das Kommando kann also ge
 Eigener Java-Code sollte statt der als `deprecated` markierten Methode `MCRImage#getTiledFile` die Methode
 `MCRImage#getTiledPath` verwenden.
 
+### Prüfung von Gast und Superuser in `MCRSessionUtils` ({{<mcr-ticket "MCR-3847" >}})
+
+Die neue Klasse `org.mycore.common.MCRSessionUtils` bündelt die Abfragen zum Benutzer einer Session, z.B. ob es sich
+um den Gast oder den Superuser handelt. Die bisher in MyCoRe verstreuten Vergleiche mit
+`MCRSystemUserInformation.GUEST` bzw. `MCRSystemUserInformation.SUPER_USER` nutzen jetzt diese Klasse. Die folgenden
+Methoden sind als `deprecated` markiert:
+
+| bisher | neu |
+| --- | --- |
+| `MCRXMLFunctions#isCurrentUserInRole(String)` | `MCRSessionUtils#isCurrentUserInRole(String)` |
+| `MCRXMLFunctions#isCurrentUserSuperUser()` | `MCRSessionUtils#isCurrentUserSuperUser()` |
+| `MCRXMLFunctions#isCurrentUserGuestUser()` | `MCRSessionUtils#isCurrentUserGuest()` |
+| `MCRXMLFunctions#getCurrentUserAttribute(String)` | `MCRSessionUtils#getCurrentUserAttribute(String)` |
+
+Eigener Java-Code sollte auf die neuen Methoden umgestellt werden. In XSLT-3-Stylesheets stehen weiterhin
+`mcracl:is-current-user-guest-user()` und `mcracl:is-current-user-in-role()` zur Verfügung.
+
 ### Schritt 1 ({{<mcr-ticket "MCR-XXXX" >}})
 
 Beschreibung
