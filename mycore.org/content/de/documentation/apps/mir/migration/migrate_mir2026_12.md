@@ -13,6 +13,14 @@ date: "2000-01-01"
   Sie wird im Rahmen der Fertigstellung des aktuellen MIR-Releases weiter ergänzt!
 </div>
 
+## Neuerungen
+
+- Neues Editor-Formular für das Genre `meeting_abstract` ({{<mcr-ticket "MIR-1649" >}}). Das Genre ist ab Version 1.3
+  in der Klassifikation `mir_genres` von `mycore-classifications` enthalten und muss in bestehenden Anwendungen ggf.
+  ergänzt werden.
+- Die Detailseite enthält das Meta-Tag `citation_pdf_url`, z.B. für Google Scholar ({{<mcr-ticket "MIR-1711" >}}).
+  Es verweist über die REST-API v2 auf die Hauptdatei des ersten Derivats, dessen Hauptdatei ein PDF ist.
+
 ## Migrationsanleitung MIR
 
 Hier sind weitere Schritte zur MIR-Migration gelistet, die neben der
