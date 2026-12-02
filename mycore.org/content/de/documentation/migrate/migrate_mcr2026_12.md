@@ -400,6 +400,25 @@ Bereits migrierte Kachel-Dateien werden übersprungen, das Kommando kann also ge
 Eigener Java-Code sollte statt der als `deprecated` markierten Methode `MCRImage#getTiledFile` die Methode
 `MCRImage#getTiledPath` verwenden.
 
+### Modul `mycore-orcid` abgekündigt ({{<mcr-ticket "MCR-3897" >}})
+
+Das Modul `mycore-orcid` für die ORCID-API 2.1 ist als `deprecated` markiert und wird in einem kommenden Release
+entfernt. Nachfolger ist `mycore-orcid2`. Enthält eine Anwendung das Modul noch, wird beim Start eine Warnung
+protokolliert.
+
+`mycore-orcid` ist nicht mehr Bestandteil von `mycore-meta`. Anwendungen, die das Modul weiterhin benötigen, müssen es
+explizit in ihre `pom.xml` aufnehmen:
+
+```xml
+<dependency>
+  <groupId>org.mycore</groupId>
+  <artifactId>mycore-orcid</artifactId>
+</dependency>
+```
+
+Ein bisher eingetragener Ausschluss (`<exclusion>`) von `mycore-orcid` an `mycore-meta` ist überflüssig und kann
+entfernt werden. Anwendungen, die noch `mycore-orcid` nutzen, sollten auf `mycore-orcid2` umsteigen.
+
 ### Schritt 1 ({{<mcr-ticket "MCR-XXXX" >}})
 
 Beschreibung
