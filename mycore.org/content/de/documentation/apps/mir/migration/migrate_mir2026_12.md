@@ -136,3 +136,20 @@ durch `regex=a.*` ersetzt werden.
 Mit dem neuen Konfigurationswert `MIR.Search.PersonIndex.HideButtonRegex` kann eingestellt werden, 
 ob das zur Suche verwendete Muster angezeigt werden soll, wenn einer der Buttons verwendet wurde.
 
+### Entfernte Stylesheets, Templates und Klassen
+
+Im Zuge der Aufräumarbeiten wurden folgende nicht mehr benötigte Bestandteile entfernt. Eigene Anpassungen, die darauf
+aufbauen, müssen umgestellt werden.
+
+| Entfernt | Ersatz | Ticket |
+| --- | --- | --- |
+| `xslt/utils/mods-utils.xsl` (MIR-eigene Überschreibung) | die gleichnamige Datei aus `mycore-mods` | {{<mcr-ticket "MIR-1689" >}} |
+| `xslt/mods2datacite.xsl` | Content-Transformer `datacite` aus `mycore-mods`, die MIR-Anpassungen werden über `MCR.URIResolver.xslIncludes.datacite` eingebunden | {{<mcr-ticket "MIR-1693" >}} |
+| `xslt/mods2record.xsl` | entfällt, die Stylesheets für `oai_dc`, `epicur` und `xMetaDissPlus` verarbeiten `mycoreobject` jetzt direkt statt im Modus `metadata`. Eigene Stylesheets, die `mods2record.xsl` einbinden, müssen ebenso umgestellt werden | {{<mcr-ticket "MIR-1648" >}} |
+| `editor/change_genre.xed` und der i18n-Schlüssel `object.editGenre` | entfällt, war nicht mehr verlinkt | {{<mcr-ticket "MIR-1691" >}} |
+| `modsdetails-external.xsl` | zunächst um ungenutzte Templates bereinigt, z.B. in den Modi `parent`, `printDerivatesThumb`, `rights_reserved` und `printChildren`, und anschließend vollständig entfernt (siehe {{<mcr-ticket "MIR-1723" >}}) | {{<mcr-ticket "MIR-1714" >}} |
+| Template `mods.getObjectEditURL` | Funktion `mirobject:edit-url($id)`, für `layout='all'` `mirobject:edit-url($id, 'update-xml')`. Die Variante mit dem Parameter `collection` entfällt | {{<mcr-ticket "MIR-1722" >}} |
+| Java-Klassen `MIRClassificationMapper` und `MIRRelatedItemFinderUtils` im Paket `org.mycore.mir.impexp` | entfällt | {{<mcr-ticket "MIR-1647" >}} |
+
+Wurde `MCR.ContentTransformer.datacite.Stylesheet=xslt/mods2datacite.xsl` in der eigenen `mycore.properties` gesetzt,
+muss der Eintrag entfernt werden.
