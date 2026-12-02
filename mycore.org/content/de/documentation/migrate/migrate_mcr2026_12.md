@@ -400,6 +400,13 @@ Bereits migrierte Kachel-Dateien werden übersprungen, das Kommando kann also ge
 Eigener Java-Code sollte statt der als `deprecated` markierten Methode `MCRImage#getTiledFile` die Methode
 `MCRImage#getTiledPath` verwenden.
 
+### `MCRResourceAccessFilter` unterscheidet zwischen 401 und 403 ({{<mcr-ticket "MCR-3819" >}})
+
+Der `MCRResourceAccessFilter` für Jersey-Ressourcen hat bei fehlender Berechtigung bisher immer
+`401 Unauthorized` geliefert. Jetzt erhält nur noch der Gast `401 Unauthorized`. Angemeldete Benutzer ohne
+Berechtigung erhalten `403 Forbidden`. Eigene Clients, die bei fehlender Berechtigung nur auf `401` reagieren, müssen
+`403` zusätzlich behandeln.
+
 ### Schritt 1 ({{<mcr-ticket "MCR-XXXX" >}})
 
 Beschreibung
