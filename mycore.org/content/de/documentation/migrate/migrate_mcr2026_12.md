@@ -400,6 +400,20 @@ Bereits migrierte Kachel-Dateien werden übersprungen, das Kommando kann also ge
 Eigener Java-Code sollte statt der als `deprecated` markierten Methode `MCRImage#getTiledFile` die Methode
 `MCRImage#getTiledPath` verwenden.
 
+### Alte Properties für alternative Identifikatoren entfernt ({{<mcr-ticket "MCR-3857" >}})
+
+Die bereits mit LTS 2024.06 abgekündigten Properties der REST-API für alternative Identifikatoren werden nicht mehr
+ausgewertet. Sie sind als veraltet registriert. Sind sie in der Anwendung noch gesetzt, bricht der Start mit einem
+Hinweis auf den neuen Namen ab. Sie müssen deshalb umbenannt werden:
+
+| bisher | neu |
+| --- | --- |
+| `MCR.RestAPI.V2.AlternativeIdentifier.Objects.Keys` | `MCR.Object.IDMapper.ObjectSolrFields` |
+| `MCR.RestAPI.V2.AlternativeIdentifier.Derivates.Keys` | `MCR.Object.IDMapper.DerivateSolrFields` |
+
+Die konfigurierte Implementierung von `MCRIDMapper` sollte in eigenem Java-Code über `MCRIDMapper.obtainInstance()`
+bezogen werden. Die Konstante `MCRIDMapper.MAPPER_PROPERTY` ist als `deprecated` markiert und wird entfernt.
+
 ### Schritt 1 ({{<mcr-ticket "MCR-XXXX" >}})
 
 Beschreibung
