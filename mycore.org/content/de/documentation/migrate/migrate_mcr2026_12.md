@@ -43,6 +43,11 @@ Diese sind alle von Drittanbietern und im Normalfall in den Distributionen entha
 
 ## Neuerungen
 
+- Neue XSLT-Funktionen zum Laden von Objekten und Dateien ({{<mcr-ticket "MCR-3853" >}}, {{<mcr-ticket "MCR-3854" >}}):
+  `mcrobject:get($id)` bzw. `mcrobject:get($id, $expanded)` liefert ein MyCoRe-Objekt, `mcrobject:get-revision($id, $revision)`
+  eine bestimmte Revision und `mcrderivate:get-file($derivate-id, $path)` eine XML-Datei aus einem Derivat. Ist das
+  Dokument nicht verfügbar, liefern die Funktionen eine leere Sequenz statt eines Fehlers.
+
 - Kleinere Neuerung 1
 - Kleinere Neuerung 2
 - Kleinere Neuerung 3
