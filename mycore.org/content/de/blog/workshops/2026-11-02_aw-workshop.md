@@ -32,7 +32,7 @@ news/teaser_en:	 	"MyCoRe user and developer Workshop 2026 took place at RWTH in
   </p>
   <h2>Agenda</h2>
   <p>
-   Dank der vielen Themenvorschläge und neuen Entwicklungen haben wir ein spannendes Programm für den MyCoRe-Workshop 2026 zusammengestellen. Präsentationen sind in der <a href="https://mycore.atlassian.net/wiki/external/OWJkZDc4N2I1NTEzNGZmZjk4YTkzYjJjODE5MTE1ZGE" title="Agenda zum MyCoRe-Workshop 2026">Agenda</a> ist <a href="https://mycore.atlassian.net/wiki/external/OWJkZDc4N2I1NTEzNGZmZjk4YTkzYjJjODE5MTE1ZGE" title="Agenda zum MyCoRe-Workshop 2026">online</a> einsehbar. 
+   Dank der vielen Themenvorschläge und neuen Entwicklungen haben wir ein spannendes Programm für den MyCoRe-Workshop 2026 zusammengestellen. Präsentationen sind in der <a href="https://mycore.atlassian.net/wiki/external/OWJkZDc4N2I1NTEzNGZmZjk4YTkzYjJjODE5MTE1ZGE" title="Agenda zum MyCoRe-Workshop 2026">Agenda</a> einsehbar. 
   </p>
   
 </div>
