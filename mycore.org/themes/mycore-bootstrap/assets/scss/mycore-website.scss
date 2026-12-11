@@ -16,18 +16,22 @@ code {
   border-left-style: solid;
   border-left-width: 0.3rem;
   border-radius: 0.2rem;
+  display: flow-root;
+  font-size: 90%;
   margin-left: 0;
   margin-right: 0;
   margin-bottom: 1rem;
-  padding: 0;
-  > p, div {
-    font-size: 90%;
+  padding: 0 0.5rem 0 0.75rem;
+  p, div {
+    margin: 0.5rem 0 0.5rem 0;
+  }
+  ul, ol {
+    margin: 0.5rem 0 0.5rem 0;
+    padding-left: 1rem;
+  }
+  pre {
+    background: #eaeaea;
     margin: 0;
-    padding: 0.5rem 0.5rem 0.5rem 0.75rem;
-    > pre {
-      margin: 0;
-      background: #eaeaea;
-    }
   }
 }
 
