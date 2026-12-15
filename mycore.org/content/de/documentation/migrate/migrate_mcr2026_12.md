@@ -400,6 +400,29 @@ Bereits migrierte Kachel-Dateien werden übersprungen, das Kommando kann also ge
 Eigener Java-Code sollte statt der als `deprecated` markierten Methode `MCRImage#getTiledFile` die Methode
 `MCRImage#getTiledPath` verwenden.
 
+### Fehlerbehandlung der REST-API für Zugriffsschlüssel vereinheitlicht ({{<mcr-ticket "MCR-3930" >}})
+
+Die Ressource `/access-keys` der REST-API v2 nutzt jetzt die allgemeine Fehlerbehandlung der REST-API v2. Der eigene
+`MCRAccessKeyRestExceptionMapper` ist entfallen. Bisher wurde jede `MCRAccessKeyException` außer "nicht gefunden"
+mit `400 Bad Request` beantwortet. Jetzt gelten folgende Statuscodes:
+
+| Fehler | bisher | neu |
+| --- | --- | --- |
+| Zugriffsschlüssel nicht gefunden (`MCRAccessKeyNotFoundException`) | `404` | `404` |
+| Geheimnis kollidiert mit einem anderen Zugriffsschlüssel (`MCRAccessKeyCollisionException`) | `400` | `409 Conflict` |
+| ungültige Eingabe (`MCRAccessKeyValidationException`) | `400` | `400` |
+| sonstige `MCRAccessKeyException` | `400` | allgemeine Fehlerbehandlung, in der Regel `500` |
+
+Eine Id im Pfad, die keine gültige UUID ist, wird mit `404 Not Found` beantwortet. Der Antwortkörper ist wie bisher
+ein JSON-Objekt der REST-API v2 inklusive `errorCode`.
+
+Was zu tun ist:
+
+- **Eigene Clients:** Wer bei Kollisionen von Geheimnissen bisher auf `400` geprüft hat, muss zusätzlich `409`
+  behandeln.
+- **Eigener Java-Code:** Verweise auf `MCRAccessKeyRestExceptionMapper` entfernen. Zum Übersetzen der bekannten
+  Client-Fehler in REST-Antworten steht `MCRAccessKeyRestUtils#handleClientErrors` zur Verfügung.
+
 ### Schritt 1 ({{<mcr-ticket "MCR-XXXX" >}})
 
 Beschreibung
