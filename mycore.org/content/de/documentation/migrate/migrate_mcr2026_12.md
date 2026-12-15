@@ -400,6 +400,39 @@ Bereits migrierte Kachel-Dateien werden übersprungen, das Kommando kann also ge
 Eigener Java-Code sollte statt der als `deprecated` markierten Methode `MCRImage#getTiledFile` die Methode
 `MCRImage#getTiledPath` verwenden.
 
+### E-Mails und `xed:post-processor` über Content-Transformer ({{<mcr-ticket "MCR-3862" >}})
+
+`MCRMailer` und der XSL-Post-Processor des XEditors können jetzt einen konfigurierten Content-Transformer
+(`MCR.ContentTransformer.{id}`) verwenden, statt ein Stylesheet direkt über seinen Namen zu laden. Damit lassen sich
+die Stylesheets wie alle anderen Transformationen über Properties austauschen oder zu Ketten kombinieren. Die
+bisherigen Varianten funktionieren weiterhin, sind aber als `deprecated` markiert und protokollieren eine Warnung:
+
+| bisher | neu |
+| --- | --- |
+| `MCRMailer#sendMail(Document, String xsl, ...)` | `MCRMailer#sendMailWithTransformer(Document, String transformerId, ...)` |
+| Request-Parameter `xsl` des Servlets `MCRMailer` | Request-Parameter `transformer` |
+| `<xed:post-processor xsl="..." transformer="..." />` | `<xed:post-processor contentTransformer="..." />` |
+| `MCR.MODS.RSSFeedImporter.{id}.XSL2BuildNotificationMail` | `MCR.MODS.RSSFeedImporter.{id}.NotificationMailTransformer` |
+
+Ist `contentTransformer` gesetzt, werden die Attribute `xsl` und `transformer` ignoriert. Ein Post-Processor wird also
+z.B. so umgestellt:
+
+```xml
+<!-- Alt -->
+<xed:post-processor xsl="editor/xeditor2mods.xsl" />
+
+<!-- Neu -->
+<xed:post-processor contentTransformer="xeditor2mods" />
+```
+
+```properties
+MCR.ContentTransformer.xeditor2mods.Stylesheet=xslt/editor/xeditor2mods.xsl
+```
+
+Der `MCRMailEventHandler` aus `mycore-wfc` verwendet jetzt den Content-Transformer `e-mail-events`. Er ist mit
+`MCR.ContentTransformer.e-mail-events.Stylesheet=xslt/e-mail-events.xsl` vorbelegt, ein eigenes `e-mail-events.xsl`
+wird also weiterhin verwendet.
+
 ### Schritt 1 ({{<mcr-ticket "MCR-XXXX" >}})
 
 Beschreibung
