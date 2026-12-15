@@ -263,8 +263,9 @@ curl -D - -X PUT -u administrator:*PASSWORD*
       Ab <span class="badge badge-info">LTS 2025.06</span> werden Zugriffsschlüssel ausschließlich über die Ressource
       <code>/access-keys</code> verwaltet. Seit <span class="badge badge-info">LTS 2024.06.1</span> steht sie bereits als Draft zur Verfügung. Die Zugriffsschlüssel werden im <a href="{{< ref "accesskeys#anatomy" >}}">JSON-Format</a>
       definiert und über ihre <i>Id</i> (UUID) angesprochen. Die erforderlichen Rechte sind unter
-      <a href="{{< ref "accesskeys#permissions" >}}">Berechtigungen</a> beschrieben. Die Ressource ist als Draft markiert und muss mit
-      <code>MCR.RestApi.Draft.MCRAccessKey2=true</code> aktiviert werden.
+      <a href="{{< ref "accesskeys#permissions" >}}">Berechtigungen</a> beschrieben. Bis <span class="badge badge-info">LTS 2026.06</span>
+      ist die Ressource als Draft markiert und muss mit <code>MCR.RestApi.Draft.MCRAccessKey2=true</code> aktiviert werden.
+      Ab <span class="badge badge-info">LTS 2026.12</span> steht sie ohne weitere Konfiguration zur Verfügung.
     </p>
 
     <div>
@@ -473,14 +474,15 @@ curl -D - -X PUT -u administrator:*PASSWORD*
     </div>
     
      <h3>Verwaltung des Objektstatus</h3>
-     Dieses Feature ist derzeit prototypisch umgesetzt. Seine Implementierung kann sich ggf. noch ändern. 
-     <br />Es muss deshalb explizit per Property eingeschaltet werden:
+     Bis <span class="badge badge-info">LTS 2026.06</span> ist dieses Feature als Draft markiert und muss explizit per
+     Property eingeschaltet werden. Ab <span class="badge badge-info">LTS 2026.12</span> steht es ohne weitere
+     Konfiguration zur Verfügung.
          
     {{< highlight text>}}
  MCR.RestApi.Draft.MCRObjectState=true
 {{< /highlight >}}
 	<div>
-  	  <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2021.06" >}}</div> 
+  	  <div class="float-right">{{<mcr-version "2021.06" >}}</div> 
       <h4><span class="badge badge-secondary">GET</span> /objects/{$id}/service/state</h4>
  
     <p>
@@ -493,7 +495,7 @@ curl -D - -X PUT -u administrator:*PASSWORD*
     </div>
     
     <div>
-    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2021.06" >}}</div>
+    <div class="float-right">{{<mcr-version "2021.06" >}}</div>
     <h4><span class="badge badge-danger">PUT</span> /objects/{$id}/service/state</h4>
     <p>
       Dieser Request setzt die <code>state</code>-Klassifikation im <code>&lt;service&gt;</code>-Teil des MyCoRe-Objektes.

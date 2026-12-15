@@ -400,6 +400,23 @@ Bereits migrierte Kachel-Dateien werden übersprungen, das Kommando kann also ge
 Eigener Java-Code sollte statt der als `deprecated` markierten Methode `MCRImage#getTiledFile` die Methode
 `MCRImage#getTiledPath` verwenden.
 
+### REST-API: Zugriffsschlüssel und Objektstatus nicht mehr im Draft-Status ({{<mcr-ticket "MCR-3825" >}})
+
+Die Ressource `/access-keys` zur Verwaltung von Zugriffsschlüsseln und die Endpunkte `GET` und `PUT`
+`/objects/{id}/service/state` zum Objektstatus der REST-API v2 sind nicht mehr als Draft markiert. Sie stehen jetzt
+ohne weitere Konfiguration zur Verfügung. Die Properties
+
+```properties
+MCR.RestApi.Draft.MCRAccessKey2=true
+MCR.RestApi.Draft.MCRObjectState=true
+```
+
+haben keine Wirkung mehr und können aus der `mycore.properties` der Anwendung entfernt werden.
+
+Wer die Endpunkte bisher über die fehlende Draft-Property bewusst ausgeschaltet gelassen hat, muss den Zugriff jetzt
+über die ACL-Regeln der REST-API einschränken. Die Rechte für die Verwaltung von Zugriffsschlüsseln sind unter
+[Zugriffsschlüssel]({{< ref "accesskeys#permissions" >}}) beschrieben.
+
 ### Schritt 1 ({{<mcr-ticket "MCR-XXXX" >}})
 
 Beschreibung
