@@ -136,3 +136,25 @@ durch `regex=a.*` ersetzt werden.
 Mit dem neuen Konfigurationswert `MIR.Search.PersonIndex.HideButtonRegex` kann eingestellt werden, 
 ob das zur Suche verwendete Muster angezeigt werden soll, wenn einer der Buttons verwendet wurde.
 
+### Solr-Parameter `owner` wird serverseitig gesetzt ({{<mcr-ticket "MIR-1682" >}})
+
+Die Request-Handler von MIR schränken die Treffer über den Solr-Parameter `owner` auf veröffentlichte Dokumente und
+die nicht veröffentlichten Dokumente des aktuellen Benutzers ein (`state:published OR {!v=$owner}`). Bisher wurde der
+Parameter von Suchformularen und Links mitgeschickt und konnte vom Client verändert werden. Jetzt setzt ihn der neue
+`MIROwnerSolrQueryParameterFilter` serverseitig über den Mechanismus aus {{<mcr-ticket "MCR-3852" >}}. Ein vom Client
+übergebener Wert wird immer überschrieben. Der Filter setzt
+
+- `*:*` für Benutzer mit einer der Rollen aus `MIR.OwnerStrategy.AllowedRolesForSearch` (Standard: `admin,editor`),
+- `-*:*` für den Gast,
+- `createdby:{Benutzerkennung}` für alle anderen Benutzer.
+
+```properties
+MCR.Solr.QueryParameterFilter.Filters.10.Class=org.mycore.mir.solr.MIROwnerSolrQueryParameterFilter
+```
+
+Was zu tun ist:
+
+- Eigene Suchformulare und Links sollten den Parameter `owner` nicht mehr übergeben, er wird ignoriert.
+- Eigene Stylesheets, die die entfernte Variable `$owner` aus `mir/utils/common.xsl` (bisher `mir-utils.xsl`)
+  verwenden, müssen angepasst werden.
+- Eigene Request-Handler können `{!v=$owner}` weiterhin verwenden.
