@@ -400,6 +400,24 @@ Bereits migrierte Kachel-Dateien werden übersprungen, das Kommando kann also ge
 Eigener Java-Code sollte statt der als `deprecated` markierten Methode `MCRImage#getTiledFile` die Methode
 `MCRImage#getTiledPath` verwenden.
 
+### Falsch geschriebene Property `MCR.ORCID2.Object.TrustedIdentifierTyps` ({{<mcr-ticket "MCR-3935" >}})
+
+`mycore-orcid2` hat die Liste der vertrauenswürdigen Identifikatortypen bisher aus der falsch geschriebenen Property
+`MCR.ORCID2.Object.TrustedIdentifierTyps` gelesen, während Vorbelegung und Dokumentation
+`MCR.ORCID2.Object.TrustedIdentifierTypes` verwendet haben. Ausgewertet wird jetzt nur noch
+`MCR.ORCID2.Object.TrustedIdentifierTypes`. Ein dort bereits gesetzter Wert, der bisher ohne Wirkung war, wird damit
+erstmals berücksichtigt.
+
+Die falsch geschriebene Property ist als veraltet registriert. Ist sie in der Anwendung noch gesetzt, bricht der Start
+mit einem Hinweis auf den neuen Namen ab. Sie muss daher umbenannt werden:
+
+```properties
+# Alt
+MCR.ORCID2.Object.TrustedIdentifierTyps=doi,urn
+# Neu
+MCR.ORCID2.Object.TrustedIdentifierTypes=doi,urn
+```
+
 ### Schritt 1 ({{<mcr-ticket "MCR-XXXX" >}})
 
 Beschreibung
