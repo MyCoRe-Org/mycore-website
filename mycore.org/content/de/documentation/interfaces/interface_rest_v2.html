@@ -890,6 +890,196 @@ curl -D - -X PUT -u administrator:*PASSWORD*
         </ul>  
 -->
 
+    <h3 id="users">Benutzerverwaltung</h3>
+    <p>
+      Das Modul <code>mycore-user-restapi</code> stellt Ressourcen zur Verwaltung von Benutzern bereit. Sie stehen seit
+      <span class="badge badge-info">LTS 2026.06</span> zur Verfügung, sind als Draft markiert und müssen mit
+      <code>MCR.RestApi.Draft.MCRUsers=true</code> aktiviert werden.
+    </p>
+    <p>
+      Benutzer werden über ihre Kennung angesprochen. Für Benutzer des lokalen Realms ist das der Benutzername, für
+      Benutzer anderer Realms die Form <code>{name}@{realm}</code>. Anfragen und Antworten verwenden das JSON-Format.
+      Zeitangaben wie <code>validUntil</code> oder <code>lastLogin</code> werden im ISO-8601-Format in UTC angegeben,
+      z.B. <code>2027-12-31T23:00:00Z</code>. Eigenschaften ohne Wert werden in Antworten weggelassen.
+    </p>
+
+    <h4 id="users-permissions">Berechtigungen</h4>
+    <p>
+      Alle Endpunkte unter <code>/users</code> erfordern das Recht <code>manage-user</code> auf
+      <code>restapi:/users</code> bzw. <code>restapi:/</code>. Die Endpunkte unter <code>/user</code> und
+      <code>/realms</code> erfordern, wie die übrigen Ressourcen, das Recht <code>read</code> für lesende bzw.
+      <code>writedb</code> für schreibende Anfragen auf <code>restapi:/user</code> bzw. <code>restapi:/realms</code> und
+      <code>restapi:/</code>. Existiert nur für eine der beiden IDs eine Regel, wird diese verwendet, existieren beide,
+      müssen beide erfüllt sein. Ohne Regel ist der Zugriff nur dem Superuser erlaubt.
+    </p>
+    <p>
+      Die Endpunkte unter <code>/user</code> beziehen sich immer auf den angemeldeten Benutzer und setzen ein Konto in
+      der MyCoRe-Benutzerverwaltung voraus. Für den Gast und für Benutzer ohne ein solches Konto antworten sie mit
+      <code>403 Forbidden</code>.
+    </p>
+
+    <h4 id="users-detail">Detailgrad</h4>
+    <p>
+      Wie ausführlich ein Benutzer ausgegeben wird, steuert der Parameter <code>detail</code> im
+      <code>Accept</code>-Header, z.B. <code>Accept: application/json; detail=SUMMARY</code>. Fehlt der Parameter oder
+      ist der Wert unbekannt, wird <code>NORMAL</code> verwendet. Bis <span class="badge badge-info">LTS 2026.06</span>
+      führte ein unbekannter Wert zu <code>400 Bad Request</code>.
+    </p>
+    <table class="table table-bordered">
+      <col width="180px" />
+      <tr><td><code>SUMMARY</code></td><td><code>id</code>, <code>name</code></td></tr>
+      <tr><td><code>NORMAL</code></td><td>zusätzlich <code>email</code>, <code>locked</code>, <code>validUntil</code>, <code>roles</code>, <code>owner</code>, <code>attributes</code></td></tr>
+      <tr><td><code>DETAILED</code></td><td>zusätzlich <code>lastLogin</code> und <code>owns</code> (Kennungen der Benutzer, deren Eigentümer der Benutzer ist)</td></tr>
+    </table>
+    {{< highlight json "linenos=table">}}{
+  "id": "jdoe",
+  "name": "Jane Doe",
+  "email": "jane.doe@example.org",
+  "lastLogin": "2026-11-30T08:15:00Z",
+  "locked": false,
+  "validUntil": "2027-12-31T23:00:00Z",
+  "attributes": {
+    "id_orcid": "0000-0002-1825-0097"
+  },
+  "owner": "administrator",
+  "roles": ["submitter"],
+  "owns": []
+}{{< /highlight >}}
+
+    <div>
+    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2026.06,2026.12" >}}{{<mcr-module "mycore-user-restapi" >}}</div>
+    <h4 id="get-users"><span class="badge badge-secondary">GET</span> /users?id={$id}&name={$name}&email={$email}&realm={$realm}&offset={$offset}&limit={$limit}</h4>
+    <p>
+      Dieser Request liefert eine Liste von Benutzern im gewählten Detailgrad zurück. Der Header
+      <code>X-Total-Count</code> enthält die Gesamtanzahl der Treffer.
+    </p>
+    <table class="table table-bordered">
+      <col width="180px" />
+      <tr><td><code>{$id}</code></td><td>optional: Muster für die Benutzerkennung, <code>*</code> und <code>?</code> sind als Platzhalter erlaubt, z.B. <code>admin*</code>.</td></tr>
+      <tr><td><code>{$name}</code></td><td>optional: Muster für den Namen, z.B. <code>Jane*</code>.</td></tr>
+      <tr><td><code>{$email}</code></td><td>optional: Muster für die E-Mail-Adresse, z.B. <code>*@example.org</code>.</td></tr>
+      <tr><td><code>{$realm}</code></td><td>optional: Realm der Benutzer, z.B. <code>local</code>.</td></tr>
+      <tr><td><code>{$offset}</code></td><td>optional: Offset der Liste. Default: <code>0</code>.</td></tr>
+      <tr><td><code>{$limit}</code></td><td>optional: Größe der Liste. Default: <code>100</code>.</td></tr>
+    </table>
+    </div>
+
+    <div>
+    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2026.06,2026.12" >}}{{<mcr-module "mycore-user-restapi" >}}</div>
+    <h4><span class="badge badge-secondary">GET</span> /users/{$id}</h4>
+    <p>
+      Dieser Request liefert einen Benutzer im gewählten Detailgrad zurück.
+    </p>
+    </div>
+
+    <div>
+    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2026.06,2026.12" >}}{{<mcr-module "mycore-user-restapi" >}}</div>
+    <h4><span class="badge badge-danger">POST</span> /users</h4>
+    <p>
+      Dieser Request legt einen Benutzer an. Pflichtangaben sind <code>id</code> und <code>password</code>. Angegebene
+      Rollen und der Eigentümer (<code>owner</code>) müssen existieren, eine E-Mail-Adresse muss ein <code>@</code>
+      enthalten. Die Response enthält einen <code>Location</code>-Header mit der URL des neuen Benutzers. Existiert die
+      Kennung bereits, wird mit <code>409 Conflict</code> geantwortet.
+    </p>
+    {{< highlight json "linenos=table">}}{
+  "id": "jdoe",
+  "name": "Jane Doe",
+  "email": "jane.doe@example.org",
+  "password": "secret",
+  "passwordHint": "the usual one",
+  "locked": false,
+  "validUntil": "2027-12-31T23:00:00Z",
+  "attributes": {
+    "id_orcid": "0000-0002-1825-0097"
+  },
+  "owner": "administrator",
+  "roles": ["submitter"]
+}{{< /highlight >}}
+    </div>
+
+    <div>
+    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2026.06,2026.12" >}}{{<mcr-module "mycore-user-restapi" >}}</div>
+    <h4><span class="badge badge-danger">PUT</span> /users/{$id}</h4>
+    <p>
+      Dieser Request ersetzt die Daten eines Benutzers. Der Aufbau entspricht dem von <code>POST /users</code> ohne
+      <code>id</code>. Nicht angegebene Eigenschaften werden geleert, insbesondere werden alle Rollen und Attribute durch
+      die angegebenen ersetzt. <code>password</code> ist optional und kann nur für Benutzer des lokalen Realms gesetzt
+      werden.
+    </p>
+    </div>
+
+    <div>
+    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2026.06,2026.12" >}}{{<mcr-module "mycore-user-restapi" >}}</div>
+    <h4><span class="badge badge-danger">PATCH</span> /users/{$id}</h4>
+    <p>
+      Dieser Request ändert einzelne Eigenschaften eines Benutzers über einen JSON Patch nach
+      <a href="https://www.rfc-editor.org/rfc/rfc6902">RFC 6902</a> (<code>Content-Type: application/json-patch+json</code>).
+      Der Patch wird auf die Darstellung im Detailgrad <code>DETAILED</code> angewendet. Änderbar sind
+      <code>name</code>, <code>email</code>, <code>locked</code>, <code>validUntil</code>, <code>attributes</code>,
+      <code>owner</code> und <code>roles</code>. Das Passwort kann nicht per Patch geändert werden.
+    </p>
+    {{< highlight json "linenos=table">}}[
+  { "op": "replace", "path": "/email", "value": "jane@example.org" },
+  { "op": "add", "path": "/roles/-", "value": "editor" }
+]{{< /highlight >}}
+    </div>
+
+    <div>
+    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2026.12" >}}{{<mcr-module "mycore-user-restapi" >}}</div>
+    <h4><span class="badge badge-danger">PUT</span> /users/{$id}/password</h4>
+    <p>
+      Dieser Request setzt das Passwort eines Benutzers des lokalen Realms, z.B. <code>{"newPassword": "secret"}</code>.
+      Das bisherige Passwort wird nicht benötigt.
+    </p>
+    </div>
+
+    <div>
+    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2026.06,2026.12" >}}{{<mcr-module "mycore-user-restapi" >}}</div>
+    <h4><span class="badge badge-danger">DELETE</span> /users/{$id}</h4>
+    <p>
+      Dieser Request löscht einen Benutzer.
+    </p>
+    </div>
+
+    <div>
+    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2026.12" >}}{{<mcr-module "mycore-user-restapi" >}}</div>
+    <h4 id="get-current-user"><span class="badge badge-secondary">GET</span> /user</h4>
+    <p>
+      Dieser Request liefert die Daten des angemeldeten Benutzers im gewählten Detailgrad zurück.
+    </p>
+    </div>
+
+    <div>
+    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2026.12" >}}{{<mcr-module "mycore-user-restapi" >}}</div>
+    <h4><span class="badge badge-danger">PUT</span> /user</h4>
+    <p>
+      Dieser Request ändert Name, E-Mail-Adresse und Passworthinweis des angemeldeten Benutzers, z.B.
+      <code>{"name": "Jane Doe", "email": "jane.doe@example.org", "passwordHint": "the usual one"}</code>. Der Name ist
+      Pflicht, nicht angegebene Eigenschaften werden geleert. Gesperrte und deaktivierte Benutzer sowie Benutzer
+      außerhalb des lokalen Realms erhalten <code>403 Forbidden</code>.
+    </p>
+    </div>
+
+    <div>
+    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2026.12" >}}{{<mcr-module "mycore-user-restapi" >}}</div>
+    <h4><span class="badge badge-danger">PUT</span> /user/password</h4>
+    <p>
+      Dieser Request ändert das Passwort des angemeldeten Benutzers. Das bisherige Passwort muss angegeben werden:
+      <code>{"oldPassword": "old", "newPassword": "new"}</code>. Ist das bisherige Passwort falsch, ist der Benutzer
+      gesperrt, deaktiviert oder abgelaufen oder darf er sein Passwort nicht ändern, wird mit <code>403 Forbidden</code>
+      geantwortet. Benutzer außerhalb des lokalen Realms können ihr Passwort hierüber nicht ändern.
+    </p>
+    </div>
+
+    <div>
+    <div class="float-right"><span class="badge badge-info">DRAFT</span> {{<mcr-version "2026.12" >}}{{<mcr-module "mycore-user-restapi" >}}</div>
+    <h4 id="get-realms"><span class="badge badge-secondary">GET</span> /realms</h4>
+    <p>
+      Dieser Request liefert die konfigurierten Realms mit <code>id</code>, <code>label</code> sowie, sofern
+      konfiguriert, <code>loginURL</code>, <code>passwordChangeURL</code> und <code>createURL</code>.
+    </p>
+    </div>
+
      <h2>Für Entwickler</h2>
    <h3><div class="float-right">{{<mcr-version "2021.06" >}}</div>Annotation <code>@MCRApiDraft</code></h3>
    

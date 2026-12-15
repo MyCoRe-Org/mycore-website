@@ -57,6 +57,24 @@ Modulen (`mycore-webtools`, `mycore-webcli`, `mycore-jobqueue`, `mycore-acl`); i
 Die Alt-Frontends auf Basis von AngularJS und Grunt (METS-Editor, WCMS2, Classeditor, ACL-Editor2, Upload und
 Viewer) sind nicht betroffen und behalten ihren eigenen Build.
 
+### Erweiterte REST-API zur Benutzerverwaltung ({{<mcr-ticket "MCR-3832" >}})
+
+Die REST-API v2 zur Benutzerverwaltung im Modul `mycore-user-restapi` wurde erweitert. Sie ist weiterhin als Draft
+markiert und muss mit `MCR.RestApi.Draft.MCRUsers=true` aktiviert werden. Neu sind:
+
+| Endpunkt | Beschreibung |
+| --- | --- |
+| `GET /user` | Daten des angemeldeten Benutzers, der Detailgrad wird wie bei den anderen Ressourcen über den Parameter `detail` im `Accept`-Header gewählt (`SUMMARY`, `NORMAL`, `DETAILED`) |
+| `PUT /user` | Name, E-Mail-Adresse und Passworthinweis des angemeldeten Benutzers ändern |
+| `PUT /user/password` | Passwort des angemeldeten Benutzers unter Angabe des bisherigen Passworts ändern |
+| `PUT /users/{id}/password` | Passwort eines Benutzers setzen, erfordert das Recht `manage-user` |
+| `GET /realms` | Liste der konfigurierten Realms |
+
+Die Endpunkte unter `/user` stehen nur Benutzern mit einem lokalen Konto zur Verfügung. Gesperrte oder deaktivierte
+Benutzer sowie Benutzer außerhalb des lokalen Realms können ihre Daten darüber nicht ändern. Ein unbekannter
+Detailgrad führt nicht mehr zu einem Fehler, sondern zur Ausgabe in `NORMAL`.
+Alle Endpunkte sind unter [REST-API v2]({{< ref "interface_rest_v2#users" >}}) beschrieben.
+
 ### Größere Neuerung 1 ({{<mcr-ticket "MCR-XXXX" >}})
 
 Beschreibung
