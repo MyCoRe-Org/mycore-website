@@ -136,3 +136,44 @@ durch `regex=a.*` ersetzt werden.
 Mit dem neuen Konfigurationswert `MIR.Search.PersonIndex.HideButtonRegex` kann eingestellt werden, 
 ob das zur Suche verwendete Muster angezeigt werden soll, wenn einer der Buttons verwendet wurde.
 
+### Alias-URLs in MIR integriert ({{<mcr-ticket "MIR-1683" >}})
+
+Die Funktionen des bisherigen `mir-alias-plugin` sind jetzt Bestandteil von MIR. Dokumente können damit zusätzlich
+über einen sprechenden Namen aufgerufen werden, z.B. `https://example.org/go/oa/publikationsfonds`. Der Alias wird im
+Admin-Editor gepflegt und als `service/servflags/servflag[@type='alias']` am Objekt gespeichert. Aliase werden entlang
+der Verknüpfungen zu übergeordneten Werken und Reihen (`mods:relatedItem` vom Typ `host` und `series`)
+zusammengesetzt. Dateien eines Derivats lassen sich über `/go/{alias}/{datei}` aufrufen. Ist ein Alias mehrdeutig,
+wird das Objekt ohne übergeordnetes Werk bevorzugt.
+
+Die Funktion ist standardmäßig ausgeschaltet und wird so aktiviert:
+
+```properties
+MIR.Alias.Enabled=true
+# kommagetrennte Liste von URL-Präfixen ohne führenden oder abschließenden Schrägstrich (Standard: go)
+MIR.Alias.Prefix=go
+# Dateien, die über den Layout-Service gerendert werden, alle anderen werden direkt ausgeliefert
+MIR.Alias.LayoutFilePattern=^(.+?)(\\.xml)
+```
+
+Änderungen an `MIR.Alias.Prefix` werden erst nach einem Neustart wirksam. Das Solr-Schema von MIR enthält das Feld
+`alias`. Nach der Aktivierung müssen die Solr-Konfiguration neu geladen und die Metadaten neu indexiert werden:
+
+- `reload solr configuration main in core main`
+- `rebuild solr metadata index in core main`
+
+Anwendungen, die bisher das `mir-alias-plugin` eingesetzt haben, müssen
+
+- das Plugin aus der `pom.xml` bzw. dem Verzeichnis `lib/` entfernen,
+- `MIR.Alias.Enabled=true` setzen,
+- die Properties umbenennen. Die alten Namen sind als veraltet registriert, sind sie noch gesetzt, bricht der Start
+  ab:
+
+  | bisher | neu |
+  | --- | --- |
+  | `MCR.Alias.prefix` | `MIR.Alias.Prefix` |
+  | `MCR.Alias.Filepattern` | `MIR.Alias.LayoutFilePattern` |
+
+  Präfixe werden in `MIR.Alias.Prefix` ohne führenden oder abschließenden Schrägstrich angegeben.
+
+
+Die gespeicherten Aliase bleiben unverändert gültig.
