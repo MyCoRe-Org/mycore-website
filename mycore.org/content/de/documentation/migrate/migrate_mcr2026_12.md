@@ -57,6 +57,26 @@ Modulen (`mycore-webtools`, `mycore-webcli`, `mycore-jobqueue`, `mycore-acl`); i
 Die Alt-Frontends auf Basis von AngularJS und Grunt (METS-Editor, WCMS2, Classeditor, ACL-Editor2, Upload und
 Viewer) sind nicht betroffen und behalten ihren eigenen Build.
 
+### Serverseitige Filter für Solr-Anfragen ({{<mcr-ticket "MCR-3852" >}})
+
+Die Parameter von Solr-Anfragen, die ein Client stellt, können jetzt serverseitig angepasst werden, bevor die Anfrage
+an Solr geht. Das betrifft das `MCRSolrProxyServlet`, die Solr-API unter `api/solr` aus `mycore-solr-api` und die Suche der
+REST-API v1.
+Filter implementieren das Interface `org.mycore.solr.proxy.MCRSolrQueryParameterFilter` und können Parameter
+entfernen, überschreiben oder ergänzen, z.B. um die Treffer abhängig vom aktuellen Benutzer einzuschränken. Da die
+Filter erst nach der Übernahme aller Client-Parameter laufen, kann ein Client die gesetzten Werte nicht überschreiben.
+
+Vorkonfiguriert ist der `MCRCombinedSolrQueryParameterFilter`, der beliebig viele Filter nacheinander ausführt:
+
+```properties
+MCR.Solr.QueryParameterFilter.Class=org.mycore.solr.proxy.MCRCombinedSolrQueryParameterFilter
+MCR.Solr.QueryParameterFilter.Filters.10.Class=foo.bar.FooFilter
+MCR.Solr.QueryParameterFilter.Filters.20.Class=foo.bar.BarFilter
+MCR.Solr.QueryParameterFilter.Filters.20.Enabled=false
+```
+
+MIR nutzt diesen Mechanismus, um den Parameter `owner` serverseitig zu setzen.
+
 ### Größere Neuerung 1 ({{<mcr-ticket "MCR-XXXX" >}})
 
 Beschreibung
